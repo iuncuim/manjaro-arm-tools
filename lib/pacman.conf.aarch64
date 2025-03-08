@@ -74,10 +74,6 @@ Server = https://repo.manjaro.org/repo/arm-stable/$repo/$arch
 #Include = /etc/pacman.d/mirrorlist
 Server = https://repo.manjaro.org/repo/arm-stable/$repo/$arch
 
-[community]
-#Include = /etc/pacman.d/mirrorlist
-Server = https://repo.manjaro.org/repo/arm-stable/$repo/$arch
-
 # An example of a custom package repository.  See the pacman manpage for
 # tips on creating your own repositories.
 #[custom]
