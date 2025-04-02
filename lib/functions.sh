@@ -352,7 +352,7 @@ create_rootfs_img() {
     if [ ! -f "$ROOTFS_IMG/Manjaro-ARM-$ARCH-latest.tar.gz" ]; then
         info "Downloading latest $ARCH rootfs archive..."
         wget -q --show-progress --progress=bar:force:noscroll \
-             https://github.com/manjaro-arm/rootfs/releases/latest/download/Manjaro-ARM-$ARCH-latest.tar.gz \
+             https://github.com/manjaro-arm/rootfs/releases/download/20250331/Manjaro-ARM-aarch64-latest.tar.gz \
              -O "$ROOTFS_IMG/Manjaro-ARM-$ARCH-latest.tar.gz"
     fi
 
@@ -723,7 +723,7 @@ create_emmc_install() {
     if [ ! -f "$ROOTFS_IMG/Manjaro-ARM-$ARCH-latest.tar.gz" ]; then
         info "Downloading latest $ARCH rootfs archive..."
         wget -q --show-progress --progress=bar:force:noscroll \
-             https://github.com/manjaro-arm/rootfs/releases/latest/download/Manjaro-ARM-$ARCH-latest.tar.gz \
+             https://github.com/manjaro-arm/rootfs/releases/download/20250331/Manjaro-ARM-aarch64-latest.tar.gz \
              -O "$ROOTFS_IMG/Manjaro-ARM-$ARCH-latest.tar.gz"
     fi
 
