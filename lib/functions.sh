@@ -367,9 +367,7 @@ create_rootfs_img() {
     mkdir -p $ROOTFS_IMG/rootfs_$ARCH/etc
     ln -sf ../usr/lib/os-release $ROOTFS_IMG/rootfs_$ARCH/etc/os-release
 
-    info "Setting up Mirror List"
-    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-mirrors -f 50  #|| abort > /dev/null
-    info "Setting up keyrings..."
+       info "Setting up keyrings..."
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --init #> /dev/null || abort 
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --populate archlinuxarm manjaro manjaro-arm #> /dev/null || abort
 
