@@ -357,7 +357,7 @@ create_rootfs_img() {
     fi
 
     info "Extracting $ARCH rootfs..."
-    bsdtar -vxpf $ROOTFS_IMG/Manjaro-ARM-$ARCH-latest.tar.gz -C $ROOTFS_IMG/rootfs_$ARCH
+    bsdtar -xpf $ROOTFS_IMG/Manjaro-ARM-$ARCH-latest.tar.gz -C $ROOTFS_IMG/rootfs_$ARCH
 
     # Create a "marker" that tells the packages that they're installed as part of building
     # an image, which is currently used by the "generic-post-install" package only
@@ -368,8 +368,9 @@ create_rootfs_img() {
     ln -sf ../usr/lib/os-release $ROOTFS_IMG/rootfs_$ARCH/etc/os-release
 
     info "Setting up keyrings..."
-    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --init  || abort #> /dev/null
-    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --populate archlinuxarm manjaro manjaro-arm  || abort #> /dev/null
+    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-mirrors -f 50 > /dev/null  || abort 
+    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --init > /dev/null || abort 
+    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --populate archlinuxarm manjaro manjaro-arm > /dev/null || abort
 
     if [[ ! -z ${CUSTOM_REPO} ]]; then
         info "Adding $CUSTOM_REPO repository to rootfs..."
