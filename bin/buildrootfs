@@ -34,7 +34,6 @@ create_rootfs () {
     $NSPAWN $BUILDDIR/$ARCH update-ca-trust
     
     rm -f $BUILDDIR/$ARCH/var/cache/pacman/pkg/*
-    $NSPAWN $BUILDDIR/$ARCH pacman-mirrors -f5 > /dev/null 2>&1
 }
 
 compress_rootfs () {

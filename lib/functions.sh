@@ -435,10 +435,6 @@ create_rootfs_img() {
         fi
     fi
 
-    info "Generating the list of mirrors..."
-    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH \
-        pacman-mirrors --protocols https --method random --api --set-branch $BRANCH > /dev/null 2>&1
-
     # Enable services
     info "Enabling services..."
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH systemctl enable getty.target > /dev/null 2>&1
@@ -528,7 +524,7 @@ create_rootfs_img() {
         $NSPAWN $ROOTFS_IMG/rootfs_$ARCH echo "oem ALL=(ALL) NOPASSWD: ALL" > $ROOTFS_IMG/rootfs_$ARCH/etc/sudoers.d/g_oem
 
         case "$EDITION" in
-            desq|kde-plasma|wayfire|sway)
+            desq|kde-plasma|retroplasma|wayfire|sway)
                 SESSION=$(ls $ROOTFS_IMG/rootfs_$ARCH/usr/share/wayland-sessions/ | head -1)
                 ;;
             *)
@@ -673,12 +669,18 @@ autologin-session=i3" >> $ROOTFS_IMG/rootfs_$ARCH/etc/lightdm/lightdm.conf
                 ;;
         esac
 
-        sed -i "s/arm-$BRANCH/arm-stable/g" $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.d/mirrorlist
-        sed -i "s/arm-$BRANCH/arm-stable/g" $ROOTFS_IMG/rootfs_$ARCH/etc/pacman-mirrors.conf
         echo "$EDITION - $(date +'%y'.'%m'.'%d')" >> $ROOTFS_IMG/rootfs_$ARCH/etc/factory-version
     else
         echo "$DEVICE - $EDITION - $VERSION" >> $ROOTFS_IMG/rootfs_$ARCH/etc/manjaro-arm-version
     fi
+
+    info "Updating packages to Arch Linux ARM versions..."
+    sed -i '/^\[core\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
+    sed -i '/^\[extra\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
+    sed -i '/^\[community\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
+    echo "Server = http://mirror.archlinuxarm.org/\$arch/\$repo" > $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.d/mirrorlist
+    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman -Sdyyu --noconfirm --ignore=lsb-release --noprogressbar $PACMAN_COLORS || abort
+    sed -i 's/^#IgnorePkg =$/IgnorePkg = lsb-release/' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
 
     msg "Creating package list $IMGDIR/$IMGNAME-pkgs.txt..."
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman -Qr / > $ROOTFS_IMG/rootfs_$ARCH/var/tmp/pkglist.txt 2>/dev/null
@@ -734,12 +736,22 @@ create_emmc_install() {
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --init || abort
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman-key --populate archlinuxarm manjaro manjaro-arm || abort
 
+    info "Setting branch to $BRANCH..."
+    echo "Server = $BUILDSERVER/arm-$BRANCH/\$repo/\$arch" > $CHROOTDIR/etc/pacman.d/mirrorlist
+
     # Install device- and edition-specific packages
     msg "Installing eMMC installer packages for $EDITION edition on $DEVICE..."
-    echo "Server = $BUILDSERVER/arm-$BRANCH/\$repo/\$arch" > $CHROOTDIR/etc/pacman.d/mirrorlist
     mount --bind $PKGDIR/pkg-cache $PKG_CACHE
     $NSPAWN $CHROOTDIR pacman -Syyu base manjaro-system manjaro-release manjaro-arm-emmc-flasher \
                                     $PKG_SHARED $PKG_EDITION $PKG_DEVICE --noconfirm --noprogressbar $PACMAN_COLORS
+
+    info "Updating packages to Arch Linux ARM versions..."
+    sed -i '/^\[core\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $CHROOTDIR/etc/pacman.conf
+    sed -i '/^\[extra\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $CHROOTDIR/etc/pacman.conf
+    sed -i '/^\[community\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $CHROOTDIR/etc/pacman.conf
+    echo "Server = http://mirror.archlinuxarm.org/\$arch/\$repo" > $CHROOTDIR/etc/pacman.d/mirrorlist
+    $NSPAWN $CHROOTDIR pacman -Sdyyu --noconfirm --ignore=lsb-release --noprogressbar $PACMAN_COLORS
+    sed -i 's/^#IgnorePkg =$/IgnorePkg = lsb-release/' $CHROOTDIR/etc/pacman.conf
 
     # Enable services
     info "Enabling services..."
