@@ -419,6 +419,15 @@ create_rootfs_img() {
             ;;
     esac
 
+    # Update packages to Arch Linux ARM versions before installing local packages
+    info "Updating packages to Arch Linux ARM versions..."
+    sed -i '/^\[core\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
+    sed -i '/^\[extra\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
+    sed -i '/^\[community\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
+    echo "Server = http://mirror.archlinuxarm.org/\$arch/\$repo" > $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.d/mirrorlist
+    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman -Sdyyu --noconfirm --ignore=lsb-release --noprogressbar $PACMAN_COLORS || abort
+    sed -i 's/^#IgnorePkg.*$/IgnorePkg = lsb-release/' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
+
     # Install local packages, if requested to do so
     if [[ ! -z "${ADD_PACKAGES}" ]]; then
         local STATUS
@@ -674,14 +683,6 @@ autologin-session=i3" >> $ROOTFS_IMG/rootfs_$ARCH/etc/lightdm/lightdm.conf
         echo "$DEVICE - $EDITION - $VERSION" >> $ROOTFS_IMG/rootfs_$ARCH/etc/manjaro-arm-version
     fi
 
-    info "Updating packages to Arch Linux ARM versions..."
-    sed -i '/^\[core\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
-    sed -i '/^\[extra\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
-    sed -i '/^\[community\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
-    echo "Server = http://mirror.archlinuxarm.org/\$arch/\$repo" > $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.d/mirrorlist
-    $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman -Sdyyu --noconfirm --ignore=lsb-release --noprogressbar $PACMAN_COLORS || abort
-    sed -i 's/^#IgnorePkg =$/IgnorePkg = lsb-release/' $ROOTFS_IMG/rootfs_$ARCH/etc/pacman.conf
-
     msg "Creating package list $IMGDIR/$IMGNAME-pkgs.txt..."
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH pacman -Qr / > $ROOTFS_IMG/rootfs_$ARCH/var/tmp/pkglist.txt 2>/dev/null
     $NSPAWN $ROOTFS_IMG/rootfs_$ARCH sed -i '1s/^[^l]*l//' /var/tmp/pkglist.txt
@@ -751,7 +752,7 @@ create_emmc_install() {
     sed -i '/^\[community\]/,/^\[/ s|^Server =.*|Include = /etc/pacman.d/mirrorlist|' $CHROOTDIR/etc/pacman.conf
     echo "Server = http://mirror.archlinuxarm.org/\$arch/\$repo" > $CHROOTDIR/etc/pacman.d/mirrorlist
     $NSPAWN $CHROOTDIR pacman -Sdyyu --noconfirm --ignore=lsb-release --noprogressbar $PACMAN_COLORS
-    sed -i 's/^#IgnorePkg =$/IgnorePkg = lsb-release/' $CHROOTDIR/etc/pacman.conf
+    sed -i 's/^#IgnorePkg.*$/IgnorePkg = lsb-release/' $CHROOTDIR/etc/pacman.conf
 
     # Enable services
     info "Enabling services..."
